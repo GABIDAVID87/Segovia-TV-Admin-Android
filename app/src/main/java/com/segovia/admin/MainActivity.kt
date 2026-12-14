@@ -68,6 +68,7 @@ fun SegoviaAdminApp() {
     var editing by remember { mutableStateOf<MediaItem?>(null) }
     var refresh by remember { mutableIntStateOf(0) }
     var showSeasonJson by remember { mutableStateOf(false) }
+    var showMetadataBrowser by remember { mutableStateOf(false) }
     var pendingSeasonJson by remember { mutableStateOf<String?>(null) }
     val exportSeasonJson = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri ->
         val json = pendingSeasonJson
@@ -116,6 +117,12 @@ fun SegoviaAdminApp() {
                             focusedContainerColor = Panel, unfocusedContainerColor = Panel
                         )
                     )
+                    Spacer(Modifier.height(8.dp))
+                    OutlinedButton(onClick = { if (query.isNotBlank()) showMetadataBrowser = true }, enabled = query.isNotBlank(), modifier = Modifier.fillMaxWidth()) {
+                        Icon(Icons.Default.Search, contentDescription = null)
+                        Spacer(Modifier.width(8.dp))
+                        Text("Buscar sinopsis, temporadas, pósters y banners")
+                    }
                 }
             },
             floatingActionButton = {
@@ -215,6 +222,41 @@ fun SegoviaAdminApp() {
                 }
             )
         }
+        if (showMetadataBrowser) MetadataBrowserDialog(
+            query = query.trim(),
+            prefs = prefs,
+            onDismiss = { showMetadataBrowser = false },
+            onUseSynopsis = { value ->
+                val item = allItems.firstOrNull { it.title.equals(query.trim(), true) }
+                if (item != null) {
+                    val arr = JSONArray()
+                    allItems.map { if (it.id == item.id) it.copy(synopsis = value) else it }.forEach { m ->
+                        arr.put(JSONObject().apply { put("id",m.id);put("title",m.title);put("category",m.category);put("year",m.year);put("poster",m.poster);put("banner",m.banner);put("synopsis",m.synopsis) })
+                    }
+                    prefs.edit().putString("items",arr.toString()).apply();refresh++
+                }
+            },
+            onUsePoster = { value ->
+                val item = allItems.firstOrNull { it.title.equals(query.trim(), true) }
+                if (item != null) {
+                    val arr = JSONArray()
+                    allItems.map { if (it.id == item.id) it.copy(poster = value) else it }.forEach { m ->
+                        arr.put(JSONObject().apply { put("id",m.id);put("title",m.title);put("category",m.category);put("year",m.year);put("poster",m.poster);put("banner",m.banner);put("synopsis",m.synopsis) })
+                    }
+                    prefs.edit().putString("items",arr.toString()).apply();refresh++
+                }
+            },
+            onUseBanner = { value ->
+                val item = allItems.firstOrNull { it.title.equals(query.trim(), true) }
+                if (item != null) {
+                    val arr = JSONArray()
+                    allItems.map { if (it.id == item.id) it.copy(banner = value) else it }.forEach { m ->
+                        arr.put(JSONObject().apply { put("id",m.id);put("title",m.title);put("category",m.category);put("year",m.year);put("poster",m.poster);put("banner",m.banner);put("synopsis",m.synopsis) })
+                    }
+                    prefs.edit().putString("items",arr.toString()).apply();refresh++
+                }
+            }
+        )
         if (showSeasonJson) SeasonJsonDialog(
             defaultSeries = query,
             onDismiss = { showSeasonJson = false },
