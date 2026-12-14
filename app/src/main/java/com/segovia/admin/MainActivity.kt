@@ -3,6 +3,8 @@ package com.segovia.admin
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -65,6 +67,13 @@ fun SegoviaAdminApp() {
     var showEditor by remember { mutableStateOf(false) }
     var editing by remember { mutableStateOf<MediaItem?>(null) }
     var refresh by remember { mutableIntStateOf(0) }
+    var showSeasonJson by remember { mutableStateOf(false) }
+    var pendingSeasonJson by remember { mutableStateOf<String?>(null) }
+    val exportSeasonJson = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri ->
+        val json = pendingSeasonJson
+        if (uri != null && json != null) runCatching { context.contentResolver.openOutputStream(uri)?.bufferedWriter(Charsets.UTF_8)?.use { it.write(json) } }
+        pendingSeasonJson = null
+    }
     val allItems = remember(refresh) {
         val arr = runCatching { JSONArray(prefs.getString("items", "[]")) }.getOrDefault(JSONArray())
         (0 until arr.length()).mapNotNull { i ->
@@ -140,6 +149,7 @@ fun SegoviaAdminApp() {
                         Text(selectedTab, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
                         Text("${visible.size} elementos · edición manual", color = Muted, style = MaterialTheme.typography.bodySmall)
                     }
+                    if (selectedTab != "Películas") TextButton(onClick = { showSeasonJson = true }) { Text("JSON temporada", color = Purple) }
                     AssistChip(onClick = { }, label = { Text("APIs próximamente") }, leadingIcon = { Icon(Icons.Default.Image, null) })
                 }
                 Spacer(Modifier.height(12.dp))
@@ -205,6 +215,15 @@ fun SegoviaAdminApp() {
                 }
             )
         }
+        if (showSeasonJson) SeasonJsonDialog(
+            defaultSeries = query,
+            onDismiss = { showSeasonJson = false },
+            onExport = { fileName, json ->
+                pendingSeasonJson = json
+                showSeasonJson = false
+                exportSeasonJson.launch(fileName)
+            }
+        )
     }
 }
 
