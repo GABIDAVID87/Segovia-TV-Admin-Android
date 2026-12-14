@@ -8,20 +8,12 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.Movie
 import androidx.compose.material.icons.filled.Search
-import androidx.compose.material.icons.filled.Tv
-import androidx.compose.material.icons.filled.ChildCare
-import androidx.compose.material.icons.filled.Edit
-import androidx.compose.material.icons.filled.Image
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -64,7 +56,6 @@ class MainActivity : ComponentActivity() {
 fun SegoviaAdminApp() {
     val context = LocalContext.current
     val prefs = remember { context.getSharedPreferences("segovia_admin", 0) }
-    var selectedTab by remember { mutableStateOf("Todo") }
     var query by remember { mutableStateOf("") }
     var showEditor by remember { mutableStateOf(false) }
     var editing by remember { mutableStateOf<MediaItem?>(null) }
@@ -123,63 +114,8 @@ fun SegoviaAdminApp() {
                     )
                 }
             },
-            floatingActionButton = {
-                FloatingActionButton(onClick = { editing = null; showEditor = true }, containerColor = Purple, contentColor = Color.White) {
-                    Icon(Icons.Default.Add, contentDescription = "Agregar contenido")
-                }
-            },
-        ) { padding ->
-            Column(Modifier.fillMaxSize().padding(padding).padding(horizontal = 20.dp)) {
-                Spacer(Modifier.height(8.dp))
-                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                    Column(Modifier.weight(1f)) {
-                        Text("Todo el contenido", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
-                        Text("${visible.size} elementos · edición manual", color = Muted, style = MaterialTheme.typography.bodySmall)
-                    }
-                    TextButton(onClick = { showSeasonJson = true }) { Text("JSON temporada", color = Purple) }
-                    AssistChip(onClick = { }, label = { Text("APIs próximamente") }, leadingIcon = { Icon(Icons.Default.Image, null) })
-                }
-                Spacer(Modifier.height(12.dp))
-                if (visible.isEmpty()) {
-                    Column(
-                        Modifier.fillMaxWidth().weight(1f),
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.Center
-                    ) {
-                        Icon(Icons.Default.Movie, null, tint = Purple, modifier = Modifier.size(54.dp))
-                        Spacer(Modifier.height(12.dp))
-                        Text("Todavía no hay contenido", fontWeight = FontWeight.SemiBold)
-                        Text("Agregá un elemento para administrar sus metadatos.", color = Muted, style = MaterialTheme.typography.bodySmall)
-                        Spacer(Modifier.height(12.dp))
-                        Button(onClick = { editing = null; showEditor = true }, colors = ButtonDefaults.buttonColors(containerColor = Purple)) {
-                            Icon(Icons.Default.Add, null); Spacer(Modifier.width(6.dp)); Text("Agregar contenido")
-                        }
-                    }
-                } else {
-                    LazyColumn(contentPadding = PaddingValues(bottom = 90.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                        items(visible, key = { it.id }) { item ->
-                            Card(
-                                modifier = Modifier.fillMaxWidth().clickable { editing = item; showEditor = true },
-                                colors = CardDefaults.cardColors(containerColor = Panel),
-                                shape = RoundedCornerShape(16.dp)
-                            ) {
-                                Row(Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
-                                    Box(Modifier.size(58.dp, 82.dp).background(Ink, RoundedCornerShape(8.dp)), contentAlignment = Alignment.Center) {
-                                        Icon(Icons.Default.Movie, null, tint = Purple)
-                                    }
-                                    Spacer(Modifier.width(12.dp))
-                                    Column(Modifier.weight(1f)) {
-                                        Text(item.title, fontWeight = FontWeight.Bold)
-                                        Text(item.year.ifBlank { "Año sin definir" }, color = Muted, style = MaterialTheme.typography.bodySmall)
-                                        Text(if (item.poster.isNotBlank() || item.banner.isNotBlank()) "Imágenes configuradas" else "Faltan imágenes", color = Purple, style = MaterialTheme.typography.labelSmall)
-                                    }
-                                    Icon(Icons.Default.Edit, null, tint = Muted)
-                                }
-                            }
-                        }
-                    }
-                }
-            }
+        ) { _ ->
+            Spacer(Modifier.fillMaxSize())
         }
 
         if (showEditor) {
