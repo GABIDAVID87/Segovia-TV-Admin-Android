@@ -68,8 +68,6 @@ fun MetadataBrowserDialog(query:String,prefs:android.content.SharedPreferences,o
                         }
                     }
                     if(tvdbKey.isNotBlank()){
-                        val login=metaGet("https://api4.thetvdb.com/v4/login",mapOf("Content-Type" to "application/json")).let{it}
-                        // TVDB API key login uses POST; perform it separately below.
                         val token=tvdbLogin(tvdbKey)
                         val j=metaGet("https://api4.thetvdb.com/v4/search?query=${enc(query)}",mapOf("Authorization" to "Bearer $token"))
                         val a=j.optJSONArray("data")
