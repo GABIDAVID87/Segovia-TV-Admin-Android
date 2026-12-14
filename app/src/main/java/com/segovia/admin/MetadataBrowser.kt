@@ -1,6 +1,10 @@
 package com.segovia.admin
 
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import coil.compose.AsyncImage
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -35,7 +39,7 @@ private fun metaGet(url:String,headers:Map<String,String> = emptyMap()):JSONObje
 }
 private fun enc(s:String)=URLEncoder.encode(s,"UTF-8")
 
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
 fun MetadataBrowserDialog(query:String,prefs:android.content.SharedPreferences,onDismiss:()->Unit,onUseSynopsis:(String)->Unit,onUsePoster:(String)->Unit,onUseBanner:(String)->Unit){
     var section by remember{mutableStateOf(MetaSection.SYNOPSIS)}
@@ -88,11 +92,11 @@ fun MetadataBrowserDialog(query:String,prefs:android.content.SharedPreferences,o
     AlertDialog(onDismissRequest=onDismiss,title={Text("Buscador de metadatos")},text={
         Column(Modifier.fillMaxWidth().heightIn(max=620.dp),verticalArrangement=Arrangement.spacedBy(10.dp)){
             Text(query,style=MaterialTheme.typography.titleMedium,fontWeight=FontWeight.Bold)
-            Row(horizontalArrangement=Arrangement.spacedBy(5.dp)){
-                MetaSection.values().forEach{item->FilterChip(selected=section==item,onClick={section=item},label={Text(item.label)})}
+            FlowRow(horizontalArrangement=Arrangement.spacedBy(6.dp),verticalArrangement=Arrangement.spacedBy(6.dp)) {
+                MetaSection.values().forEach { item -> FilterChip(selected=section==item,onClick={section=item},label={Text(item.label)}) }
             }
-            Row(horizontalArrangement=Arrangement.spacedBy(6.dp)){
-                listOf("TMDB","TVDB","Fanart.tv").forEach{v->FilterChip(selected=source==v,onClick={source=v},label={Text(v)})}
+            FlowRow(horizontalArrangement=Arrangement.spacedBy(6.dp),verticalArrangement=Arrangement.spacedBy(6.dp)) {
+                listOf("TMDB","TVDB","Fanart.tv").forEach { v -> FilterChip(selected=source==v,onClick={source=v},label={Text(v)}) }
                 TextButton(onClick={showKeys=true}){Text("Fuentes")}
             }
             if(showKeys){
@@ -118,8 +122,14 @@ fun MetadataBrowserDialog(query:String,prefs:android.content.SharedPreferences,o
                             Text(r.title,fontWeight=FontWeight.Bold)
                             Text("${r.source} · ${r.kind} · ${r.year}",style=MaterialTheme.typography.labelSmall)
                             if(section==MetaSection.SYNOPSIS)Text(r.overview,maxLines=3)
-                            if(section==MetaSection.POSTERS && r.poster.isNotBlank()){Text("Póster disponible: ${r.poster}",style=MaterialTheme.typography.bodySmall);TextButton(onClick={onUsePoster(r.poster);onDismiss()}){Text("Usar póster")}}
-                            if(section==MetaSection.BANNERS && r.banner.isNotBlank()){Text("Banner disponible: ${r.banner}",style=MaterialTheme.typography.bodySmall);TextButton(onClick={onUseBanner(r.banner);onDismiss()}){Text("Usar banner")}}
+                            if(section==MetaSection.POSTERS && r.poster.isNotBlank()) {
+                                AsyncImage(model=r.poster,contentDescription="Póster de ${r.title}",modifier=Modifier.fillMaxWidth().height(230.dp),contentScale=ContentScale.Fit)
+                                TextButton(onClick={onUsePoster(r.poster);onDismiss()}){Text("Seleccionar este póster")}
+                            }
+                            if(section==MetaSection.BANNERS && r.banner.isNotBlank()) {
+                                AsyncImage(model=r.banner,contentDescription="Banner de ${r.title}",modifier=Modifier.fillMaxWidth().height(150.dp),contentScale=ContentScale.Crop)
+                                TextButton(onClick={onUseBanner(r.banner);onDismiss()}){Text("Seleccionar este banner")}
+                            }
                         }
                     }
                 }
