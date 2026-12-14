@@ -64,7 +64,7 @@ class MainActivity : ComponentActivity() {
 fun SegoviaAdminApp() {
     val context = LocalContext.current
     val prefs = remember { context.getSharedPreferences("segovia_admin", 0) }
-    var selectedTab by remember { mutableStateOf("Películas") }
+    var selectedTab by remember { mutableStateOf("Todo") }
     var query by remember { mutableStateOf("") }
     var showEditor by remember { mutableStateOf(false) }
     var editing by remember { mutableStateOf<MediaItem?>(null) }
@@ -88,7 +88,7 @@ fun SegoviaAdminApp() {
         }
     }
     val visible = allItems.filter {
-        it.category == selectedTab && (query.isBlank() || it.title.contains(query, true))
+        query.isBlank() || it.title.contains(query, true)
     }
 
     MaterialTheme(colorScheme = darkColorScheme(
@@ -129,33 +129,15 @@ fun SegoviaAdminApp() {
                     Icon(Icons.Default.Add, contentDescription = "Agregar contenido")
                 }
             },
-            bottomBar = {
-                NavigationBar(containerColor = Panel) {
-                    listOf("Películas", "Series", "Kids").forEach { tab ->
-                        val icon = when (tab) {
-                            "Películas" -> Icons.Default.Movie
-                            "Series" -> Icons.Default.Tv
-                            else -> Icons.Default.ChildCare
-                        }
-                        NavigationBarItem(
-                            selected = selectedTab == tab,
-                            onClick = { selectedTab = tab; query = "" },
-                            icon = { Icon(icon, contentDescription = tab) },
-                            label = { Text(tab) },
-                            colors = NavigationBarItemDefaults.colors(selectedIconColor = Purple, indicatorColor = Ink, selectedTextColor = Purple)
-                        )
-                    }
-                }
-            }
         ) { padding ->
             Column(Modifier.fillMaxSize().padding(padding).padding(horizontal = 20.dp)) {
                 Spacer(Modifier.height(8.dp))
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
-                        Text(selectedTab, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+                        Text("Todo el contenido", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
                         Text("${visible.size} elementos · edición manual", color = Muted, style = MaterialTheme.typography.bodySmall)
                     }
-                    if (selectedTab != "Películas") TextButton(onClick = { showSeasonJson = true }) { Text("JSON temporada", color = Purple) }
+                    TextButton(onClick = { showSeasonJson = true }) { Text("JSON temporada", color = Purple) }
                     AssistChip(onClick = { }, label = { Text("APIs próximamente") }, leadingIcon = { Icon(Icons.Default.Image, null) })
                 }
                 Spacer(Modifier.height(12.dp))
@@ -165,7 +147,7 @@ fun SegoviaAdminApp() {
                         horizontalAlignment = Alignment.CenterHorizontally,
                         verticalArrangement = Arrangement.Center
                     ) {
-                        Icon(if (selectedTab == "Series") Icons.Default.Tv else Icons.Default.Movie, null, tint = Purple, modifier = Modifier.size(54.dp))
+                        Icon(Icons.Default.Movie, null, tint = Purple, modifier = Modifier.size(54.dp))
                         Spacer(Modifier.height(12.dp))
                         Text("Todavía no hay contenido", fontWeight = FontWeight.SemiBold)
                         Text("Agregá un elemento para administrar sus metadatos.", color = Muted, style = MaterialTheme.typography.bodySmall)
@@ -204,7 +186,7 @@ fun SegoviaAdminApp() {
         if (showEditor) {
             MediaEditorDialog(
                 initial = editing,
-                category = selectedTab,
+                category = editing?.category ?: "Películas",
                 onDismiss = { showEditor = false },
                 onSave = { item ->
                     val updated = allItems.filterNot { it.id == item.id }.toMutableList().apply { add(item) }
