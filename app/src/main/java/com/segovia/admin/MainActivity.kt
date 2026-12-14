@@ -12,6 +12,8 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Movie
@@ -111,18 +113,15 @@ fun SegoviaAdminApp() {
                         modifier = Modifier.fillMaxWidth(),
                         placeholder = { Text("Buscar película o serie…", color = Muted) },
                         leadingIcon = { Icon(Icons.Default.Search, null, tint = Muted) },
+                        trailingIcon = { IconButton(onClick = { if (query.isNotBlank()) showMetadataBrowser = true }) { Icon(Icons.Default.Search, contentDescription = "Buscar metadatos", tint = Purple) } },
                         singleLine = true,
+                        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+                        keyboardActions = KeyboardActions(onSearch = { if (query.isNotBlank()) showMetadataBrowser = true }),
                         colors = OutlinedTextFieldDefaults.colors(
                             focusedBorderColor = Purple, unfocusedBorderColor = Panel,
                             focusedContainerColor = Panel, unfocusedContainerColor = Panel
                         )
                     )
-                    Spacer(Modifier.height(8.dp))
-                    OutlinedButton(onClick = { if (query.isNotBlank()) showMetadataBrowser = true }, enabled = query.isNotBlank(), modifier = Modifier.fillMaxWidth()) {
-                        Icon(Icons.Default.Search, contentDescription = null)
-                        Spacer(Modifier.width(8.dp))
-                        Text("Buscar sinopsis, temporadas, pósters y banners")
-                    }
                 }
             },
             floatingActionButton = {
