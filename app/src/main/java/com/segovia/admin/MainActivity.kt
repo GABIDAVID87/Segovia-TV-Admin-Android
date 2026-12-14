@@ -62,6 +62,7 @@ fun SegoviaAdminApp() {
     var refresh by remember { mutableIntStateOf(0) }
     var showSeasonJson by remember { mutableStateOf(false) }
     var showMetadataBrowser by remember { mutableStateOf(false) }
+    var showApiSettings by remember { mutableStateOf(false) }
     var pendingSeasonJson by remember { mutableStateOf<String?>(null) }
     val exportSeasonJson = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri ->
         val json = pendingSeasonJson
@@ -96,7 +97,7 @@ fun SegoviaAdminApp() {
                             Text("SEGOVIA TV", color = Purple, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold)
                             Text("Centro de contenido", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
                         }
-                        Icon(Icons.Default.Settings, contentDescription = "Configuración", tint = Muted)
+                        Icon(Icons.Default.Settings, contentDescription = "Configuración de APIs", tint = Muted, modifier = Modifier.clickable { showApiSettings = true }.padding(8.dp))
                     }
                     Spacer(Modifier.height(16.dp))
                     OutlinedTextField(
@@ -117,6 +118,8 @@ fun SegoviaAdminApp() {
         ) { _ ->
             Spacer(Modifier.fillMaxSize())
         }
+
+        if (showApiSettings) ApiSettingsDialog(prefs = prefs, onDismiss = { showApiSettings = false })
 
         if (showEditor) {
             MediaEditorDialog(
