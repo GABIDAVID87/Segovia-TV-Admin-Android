@@ -113,7 +113,6 @@ fun SegoviaAdminApp() {
                         modifier = Modifier.fillMaxWidth(),
                         placeholder = { Text("Buscar película o serie…", color = Muted) },
                         leadingIcon = { Icon(Icons.Default.Search, null, tint = Muted) },
-                        trailingIcon = { IconButton(onClick = { if (query.isNotBlank()) showMetadataBrowser = true }) { Icon(Icons.Default.Search, contentDescription = "Buscar metadatos", tint = Purple) } },
                         singleLine = true,
                         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
                         keyboardActions = KeyboardActions(onSearch = { if (query.isNotBlank()) showMetadataBrowser = true }),
